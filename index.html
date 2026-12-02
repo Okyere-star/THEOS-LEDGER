@@ -1,0 +1,867 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#172554">
+    <meta name="description" content="THEOS LEDGER - Accounting and business management for THEOS LAUNDRY">
+
+    <title>THEOS LEDGER | Business Management</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <section id="loginScreen" class="login-screen">
+        <div class="login-card">
+
+            <div class="brand-logo">
+                <div class="logo-icon">T</div>
+                <h1>THEOS <span>LEDGER</span></h1>
+                <p>Know Your Numbers. Grow Your Business.</p>
+            </div>
+
+            <div class="login-heading">
+                <h2>Welcome Back</h2>
+                <p>Sign in to manage your business finances.</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    Sign In
+                </button>
+
+                <p id="loginMessage" class="form-message"></p>
+            </form>
+
+            <div class="login-footer">
+                <p>THEOS LAUNDRY</p>
+                <small>Secure Business Management System</small>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- MAIN APPLICATION -->
+    <div id="appScreen" class="app-screen hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="logo-icon">T</div>
+                <div>
+                    <h2>THEOS LEDGER</h2>
+                    <small>Business Management</small>
+                </div>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <p class="menu-label">MAIN MENU</p>
+
+                <button class="nav-item active" data-page="dashboard">
+                    <span>▦</span> Dashboard
+                </button>
+
+                <button class="nav-item" data-page="sales">
+                    <span>₵</span> Sales
+                </button>
+
+                <button class="nav-item" data-page="expenses">
+                    <span>↗</span> Expenses
+                </button>
+
+                <button class="nav-item" data-page="customers">
+                    <span>♙</span> Customers
+                </button>
+
+                <button class="nav-item" data-page="services">
+                    <span>▤</span> Services & Prices
+                </button>
+
+                <p class="menu-label">FINANCIAL MANAGEMENT</p>
+
+                <button class="nav-item" data-page="payments">
+                    <span>⇄</span> Payments
+                </button>
+
+                <button class="nav-item" data-page="reports">
+                    <span>▥</span> Financial Reports
+                </button>
+
+                <p class="menu-label">SYSTEM</p>
+
+                <button class="nav-item" data-page="settings">
+                    <span>⚙</span> Settings
+                </button>
+
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="admin-info">
+                    <div class="admin-avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small id="adminEmail">Admin Account</small>
+                    </div>
+                </div>
+
+                <button id="logoutBtn" class="logout-btn">
+                    ↪ Sign Out
+                </button>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+                    <button id="menuToggle" class="menu-toggle">
+                        ☰
+                    </button>
+
+                    <div>
+                        <h2 id="pageTitle">Dashboard</h2>
+                        <p id="currentDate"></p>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="currency-label">Currency: GH₵</div>
+                    <div class="profile-avatar">A</div>
+                </div>
+
+            </header>
+
+
+            <!-- PAGE CONTAINER -->
+            <div class="page-container">
+
+
+                <!-- DASHBOARD -->
+                <section id="dashboardPage" class="page active">
+
+                    <div class="welcome-section">
+                        <div>
+                            <h2>Business Overview</h2>
+                            <p>Monitor your laundry business performance.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="quickSaleBtn">
+                            + Record Sale
+                        </button>
+                    </div>
+
+
+                    <!-- SUMMARY CARDS -->
+                    <div class="summary-grid">
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Total Sales</span>
+                                <span class="card-icon sales-icon">₵</span>
+                            </div>
+
+                            <h2 id="totalSales">GH₵0.00</h2>
+                            <small>All recorded sales</small>
+                        </div>
+
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Total Expenses</span>
+                                <span class="card-icon expense-icon">↗</span>
+                            </div>
+
+                            <h2 id="totalExpenses">GH₵0.00</h2>
+                            <small>All recorded expenses</small>
+                        </div>
+
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Net Cash Received</span>
+                                <span class="card-icon income-icon">⇄</span>
+                            </div>
+
+                            <h2 id="netCash">GH₵0.00</h2>
+                            <small>Payments received less expenses</small>
+                        </div>
+
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Outstanding Balances</span>
+                                <span class="card-icon outstanding-icon">!</span>
+                            </div>
+
+                            <h2 id="outstandingBalance">GH₵0.00</h2>
+                            <small>Unpaid customer balances</small>
+                        </div>
+
+                    </div>
+
+
+                    <!-- SECOND SUMMARY ROW -->
+                    <div class="summary-grid secondary-grid">
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Today's Sales</span>
+                                <span class="card-icon sales-icon">₵</span>
+                            </div>
+
+                            <h2 id="todaySales">GH₵0.00</h2>
+                            <small>Sales recorded today</small>
+                        </div>
+
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Today's Expenses</span>
+                                <span class="card-icon expense-icon">↗</span>
+                            </div>
+
+                            <h2 id="todayExpenses">GH₵0.00</h2>
+                            <small>Expenses recorded today</small>
+                        </div>
+
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Total Customers</span>
+                                <span class="card-icon customer-icon">♙</span>
+                            </div>
+
+                            <h2 id="totalCustomers">0</h2>
+                            <small>Registered customers</small>
+                        </div>
+
+
+                        <div class="summary-card">
+                            <div class="summary-card-top">
+                                <span>Recorded Transactions</span>
+                                <span class="card-icon transaction-icon">▤</span>
+                            </div>
+
+                            <h2 id="totalTransactions">0</h2>
+                            <small>Sales and expense entries</small>
+                        </div>
+
+                    </div>
+
+
+                    <!-- DASHBOARD CONTENT -->
+                    <div class="dashboard-grid">
+
+                        <div class="content-card chart-card">
+                            <div class="card-heading">
+                                <div>
+                                    <h3>Financial Performance</h3>
+                                    <p>Sales and expenses over time</p>
+                                </div>
+
+                                <select id="chartPeriod">
+                                    <option value="7">Last 7 days</option>
+                                    <option value="30">Last 30 days</option>
+                                    <option value="90">Last 90 days</option>
+                                </select>
+                            </div>
+
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+
+
+                        <div class="content-card">
+                            <div class="card-heading">
+                                <div>
+                                    <h3>Quick Actions</h3>
+                                    <p>Manage your business quickly</p>
+                                </div>
+                            </div>
+
+                            <div class="quick-actions">
+
+                                <button data-page="sales" class="quick-action">
+                                    <span>+</span>
+                                    <div>
+                                        <strong>Record a Sale</strong>
+                                        <small>Enter customer purchases</small>
+                                    </div>
+                                </button>
+
+                                <button data-page="expenses" class="quick-action">
+                                    <span>↗</span>
+                                    <div>
+                                        <strong>Add Expense</strong>
+                                        <small>Record business spending</small>
+                                    </div>
+                                </button>
+
+                                <button data-page="customers" class="quick-action">
+                                    <span>♙</span>
+                                    <div>
+                                        <strong>Add Customer</strong>
+                                        <small>Register a new customer</small>
+                                    </div>
+                                </button>
+
+                                <button data-page="reports" class="quick-action">
+                                    <span>▥</span>
+                                    <div>
+                                        <strong>View Reports</strong>
+                                        <small>Analyse financial performance</small>
+                                    </div>
+                                </button>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- RECENT TRANSACTIONS -->
+                    <div class="content-card recent-transactions">
+
+                        <div class="card-heading">
+                            <div>
+                                <h3>Recent Sales</h3>
+                                <p>Your latest recorded sales</p>
+                            </div>
+
+                            <button class="text-btn" data-page="sales">
+                                View All
+                            </button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Payment Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recentSalesTable">
+                                    <tr>
+                                        <td colspan="5" class="empty-state">
+                                            No sales recorded yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SALES PAGE -->
+                <section id="salesPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <h2>Sales Management</h2>
+                            <p>Record and manage customer orders and sales.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="addSaleBtn">
+                            + Record New Sale
+                        </button>
+                    </div>
+
+                    <div class="content-card">
+
+                        <div class="table-toolbar">
+                            <input
+                                type="search"
+                                id="salesSearch"
+                                placeholder="Search sales or customers..."
+                            >
+
+                            <input type="date" id="salesDateFilter">
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Total</th>
+                                        <th>Paid</th>
+                                        <th>Balance</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="salesTable">
+                                    <tr>
+                                        <td colspan="8" class="empty-state">
+                                            No sales available.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- EXPENSES PAGE -->
+                <section id="expensesPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <h2>Expense Management</h2>
+                            <p>Track every expense incurred by your business.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="addExpenseBtn">
+                            + Record Expense
+                        </button>
+                    </div>
+
+                    <div class="content-card">
+
+                        <div class="table-toolbar">
+                            <input
+                                type="search"
+                                id="expenseSearch"
+                                placeholder="Search expenses..."
+                            >
+
+                            <input type="date" id="expenseDateFilter">
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Expense Category</th>
+                                        <th>Description</th>
+                                        <th>Payment Method</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="expensesTable">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">
+                                            No expenses recorded yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- CUSTOMERS PAGE -->
+                <section id="customersPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <h2>Customer Management</h2>
+                            <p>Manage your customer database.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="addCustomerBtn">
+                            + Add Customer
+                        </button>
+                    </div>
+
+                    <div class="content-card">
+
+                        <div class="table-toolbar">
+                            <input
+                                type="search"
+                                id="customerSearch"
+                                placeholder="Search customers..."
+                            >
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer Name</th>
+                                        <th>Phone Number</th>
+                                        <th>Email</th>
+                                        <th>Date Registered</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="customersTable">
+                                    <tr>
+                                        <td colspan="5" class="empty-state">
+                                            No customers registered yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SERVICES PAGE -->
+                <section id="servicesPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <h2>Services & Pricing</h2>
+                            <p>Manage the services offered by THEOS LAUNDRY.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="addServiceBtn">
+                            + Add Service
+                        </button>
+                    </div>
+
+                    <div class="services-grid" id="servicesGrid">
+                        <div class="content-card empty-state">
+                            No services have been added yet.
+                        </div>
+                    </div>
+
+                </section>
+
+                <div class="panel">
+    <h3>Opening Account Balances</h3>
+    <p>Enter the actual balances when you start using THEOS LEDGER.</p>
+
+    <form id="openingBalanceForm">
+        <div class="form-grid">
+            <div>
+                <label>Cash Balance (GH₵)</label>
+                <input id="openingCash" type="number" min="0"
+                    step="0.01" value="0" required>
+            </div>
+
+            <div>
+                <label>MTN MoMo Balance (GH₵)</label>
+                <input id="openingMtn" type="number" min="0"
+                    step="0.01" value="0" required>
+            </div>
+
+            <div>
+                <label>Telecel Cash Balance (GH₵)</label>
+                <input id="openingTelecel" type="number" min="0"
+                    step="0.01" value="0" required>
+            </div>
+
+            <div>
+                <label>Bank Balance (GH₵)</label>
+                <input id="openingBank" type="number" min="0"
+                    step="0.01" value="0" required>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+            Save Opening Balances
+        </button>
+    </form>
+</div>
+
+
+                <!-- PAYMENTS PAGE -->
+                <section id="paymentsPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <h2>Payment Management</h2>
+                            <p>Monitor payments received from customers.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+
+                        <div class="table-toolbar">
+                            <input
+                                type="search"
+                                id="paymentSearch"
+                                placeholder="Search payments..."
+                            >
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Sale Reference</th>
+                                        <th>Customer</th>
+                                        <th>Payment Method</th>
+                                        <th>Transaction ID</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="paymentsTable">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">
+                                            No payments recorded yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- REPORTS PAGE -->
+                <section id="reportsPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <h2>Financial Reports</h2>
+                            <p>Understand your business financial performance.</p>
+                        </div>
+
+                        <button class="btn btn-secondary" id="exportReportBtn">
+                            ↓ Export CSV
+                        </button>
+                    </div>
+
+                    <div class="report-filter content-card">
+
+                        <div class="form-group">
+                            <label for="reportStartDate">Start Date</label>
+                            <input type="date" id="reportStartDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reportEndDate">End Date</label>
+                            <input type="date" id="reportEndDate">
+                        </div>
+
+                        <button class="btn btn-primary" id="generateReportBtn">
+                            Generate Report
+                        </button>
+
+                    </div>
+
+                    <div class="summary-grid report-summary">
+
+                        <div class="summary-card">
+                            <span>Sales Revenue</span>
+                            <h2 id="reportSales">GH₵0.00</h2>
+                        </div>
+
+                        <div class="summary-card">
+                            <span>Total Expenses</span>
+                            <h2 id="reportExpenses">GH₵0.00</h2>
+                        </div>
+
+                        <div class="summary-card">
+                            <span>Net Result</span>
+                            <h2 id="reportProfit">GH₵0.00</h2>
+                        </div>
+
+                    </div>
+
+                    <div class="content-card">
+                        <h3>Report Details</h3>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Transaction Type</th>
+                                        <th>Number of Transactions</th>
+                                        <th>Total Amount</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="reportDetails">
+                                    <tr>
+                                        <td colspan="3" class="empty-state">
+                                            Select a reporting period.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SETTINGS PAGE -->
+                <section id="settingsPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <h2>Business Settings</h2>
+                            <p>Manage your business information and preferences.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-card settings-card">
+
+                        <h3>Business Information</h3>
+
+                        <form id="settingsForm">
+
+                            <div class="form-grid">
+
+                                <div class="form-group">
+                                    <label for="businessName">Business Name</label>
+                                    <input
+                                        type="text"
+                                        id="businessName"
+                                        value="THEOS LAUNDRY"
+                                        required
+                                    >
+                                    <div>
+    <label>Expense Classification</label>
+    <select id="expenseType" required>
+        <option value="operating">Operating Expense</option>
+        <option value="direct">Direct Cost</option>
+    </select>
+</div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="businessPhone">Phone Number</label>
+                                    <input
+                                        type="tel"
+                                        id="businessPhone"
+                                        placeholder="Business phone number"
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="businessEmail">Business Email</label>
+                                    <input
+                                        type="email"
+                                        id="businessEmail"
+                                        placeholder="Business email"
+                                    >
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="businessLocation">Business Location</label>
+                                    <input
+                                        type="text"
+                                        id="businessLocation"
+                                        placeholder="Business address"
+                                    >
+                                </div>
+
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">
+                                Save Settings
+                            </button>
+
+                            <p id="settingsMessage" class="form-message"></p>
+
+                        </form>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <footer class="app-footer">
+                <p>THEOS LEDGER © <span id="footerYear"></span> | THEOS LAUNDRY</p>
+                <small>Know Your Numbers. Grow Your Business.</small>
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- GENERAL MODAL -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+
+        <div class="modal-card">
+
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Record</h2>
+
+                <button id="closeModalBtn" class="modal-close">
+                    ×
+                </button>
+            </div>
+
+            <div id="modalBody" class="modal-body">
+                <!-- Forms will be inserted here by app.js -->
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- NOTIFICATION -->
+    <div id="toast" class="toast"></div>
+
+
+    <!-- APPLICATION SCRIPT -->
+    <script src="supabase-config.js"></script>
+    <script type="module" src="./apps.js"></script>
+
+</body>
+</html>

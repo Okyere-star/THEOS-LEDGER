@@ -1,0 +1,24 @@
+{
+    "name": "THEOS LEDGER - THEOS LAUNDRY",
+    "short_name": "THEOS LEDGER",
+    "description": "Accounting and business management for THEOS LAUNDRY.",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#F8FAFC",
+    "theme_color": "#172554",
+    "categories": [
+        "business",
+        "finance",
+        "productivity"
+    ],
+    "icons": [
+        {
+            "src": "./assets/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}

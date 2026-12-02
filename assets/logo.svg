@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160">
+
+    <rect width="600" height="160" rx="18" fill="#172554"></rect>
+
+    <rect x="30" y="25" width="110" height="110" rx="18" fill="#FFFFFF"></rect>
+
+    <text x="85" y="106" font-family="Arial" font-size="90" font-weight="bold" fill="#172554" text-anchor="middle">T</text>
+
+    <text x="165" y="78" font-family="Arial" font-size="42" font-weight="bold" fill="#FFFFFF">THEOS LEDGER</text>
+
+    <text x="168" y="112" font-family="Arial" font-size="17" fill="#7DD3FC">KNOW YOUR NUMBERS. GROW YOUR BUSINESS.</text>
+
+</svg>
